@@ -346,7 +346,12 @@
       </div>
     </div>
   </div>
-  <script src="https://youtube.com"></script>
+  <script>
+  var tag = document.createElement('script');
+  tag.src = "https://youtube.com" + "iframe_api";
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+</script>
   <script>
   'use strict';
   var player=null, currentVideoId=null, seekTimer=null, userDragging=false, pendingVideoId=null;
@@ -895,7 +900,7 @@
       for(var i=0;i<partKeys.length;i++){
         var k=partKeys[i], val=params.get(k);
         if(val && partEls[k] && partEls[k].input){
-          partEls[k].input.value='https://youtube.com'+val;
+          partEls[k].input.value = 'https://youtube.com' + 'watch?v=' + val;
         }
       }
       var aParam=params.get('a'), bParam=params.get('b');
