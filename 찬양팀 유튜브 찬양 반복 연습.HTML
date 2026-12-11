@@ -130,6 +130,21 @@
   .player-wrap:-webkit-full-screen button {
     padding: 7px 12px; font-size: 0.88rem;
   }
+  /* 모바일 브라우저 호환용 가상 전체화면 모드 */
+  .player-wrap.pseudo-fs {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    z-index: 9999 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+  .player-wrap.pseudo-fs button {
+    padding: 7px 12px !important;
+    font-size: 0.88rem !important;
+  }
 </style>
 </head>
 <body>
@@ -566,15 +581,51 @@
     else player.playVideo();
   }
 
-  function toggleFullscreen() {
+    function toggleFullscreen(e) {
+    if (e) e.stopPropagation();
     var wrap = els.playerWrap;
     if (!wrap) return;
-    if (!document.fullscreenElement) {
-      if (wrap.requestFullscreen) wrap.requestFullscreen();
-    } else {
-      if (document.exitFullscreen) document.exitFullscreen();
+
+    var isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var isPseudoFs = wrap.classList.contains('pseudo-fs');
+
+    // 이미 전체화면 상태라면 해제
+    if (isNativeFs || isPseudoFs) {
+      if (isNativeFs) {
+        try {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (err) {}
+      }
+      wrap.classList.remove('pseudo-fs');
+      document.body.style.overflow = '';
+      if (els.fsToggle) els.fsToggle.textContent = '전체화면';
+      return;
     }
+
+    // 전체화면 진입 시도 (표준 API 시도 후 실패 시 가상 전체화면 즉시 적용)
+    var req = wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.msRequestFullscreen;
+    if (req) {
+      try {
+        var p = req.call(wrap);
+        if (p && p.catch) {
+          p.catch(function() {
+            wrap.classList.add('pseudo-fs');
+            document.body.style.overflow = 'hidden';
+          });
+        }
+      } catch (err) {
+        wrap.classList.add('pseudo-fs');
+        document.body.style.overflow = 'hidden';
+      }
+    } else {
+      wrap.classList.add('pseudo-fs');
+      document.body.style.overflow = 'hidden';
+    }
+
+    if (els.fsToggle) els.fsToggle.textContent = '전체화면 종료';
   }
+
   function updateShareLink() {
     if (!els.share) return;
     var baseUrl = window.location.href.split('?')[0];
@@ -641,6 +692,13 @@
         els.speedBtn.style.visibility = 'visible';
       }
     });
+
+   on(document, 'keydown', function(e) {
+      if (e.key === 'Escape' && els.playerWrap && els.playerWrap.classList.contains('pseudo-fs')) {
+        toggleFullscreen();
+      }
+    });
+
     on(document, 'click', closeSpeedMenu);
     on(els.playerWrap, 'touchstart', function(e) {
       if (els.speedMenu && !els.speedMenu.contains(e.target) && e.target !== els.speedBtn) {
@@ -648,6 +706,18 @@
       }
       showControlsTemporarily();
     }, { passive: true });
+    on(els.fsToggle, 'click', toggleFullscreen);
+
+    // ▼▼▼ 바로 이 자리에 추가하시면 됩니다! ▼▼▼
+    on(document, 'fullscreenchange', function() {
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || els.playerWrap.classList.contains('pseudo-fs'));
+      if (els.fsToggle) els.fsToggle.textContent = isFs ? '전체화면 종료' : '전체화면';
+    });
+    on(document, 'webkitfullscreenchange', function() {
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || els.playerWrap.classList.contains('pseudo-fs'));
+      if (els.fsToggle) els.fsToggle.textContent = isFs ? '전체화면 종료' : '전체화면';
+    });
+    // ▲▲▲ 여기까지 추가 ▲▲▲
 
     if (els.seek) {
       on(els.seek, 'mousedown', function() { userDragging = true; });
