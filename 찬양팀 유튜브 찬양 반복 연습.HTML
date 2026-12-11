@@ -65,7 +65,58 @@
   .share-row { display: flex; gap: 8px; }
   .time-text { font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #e2e8f0; white-space: nowrap; }
 
-  @media (max-width: 600px) {
+    /* 1. 스마트폰 세로 화면 (버튼 크기를 작고 슬림하게 줄여 중앙 재생버튼 확보) */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .part-row { grid-template-columns: 72px 1fr auto auto; }
+    button { padding: 5px 8px; font-size: 0.78rem; }
+
+    /* 플레이어 내부 버튼만 컴팩트하게 축소 */
+    #playerWrap button { padding: 3px 6px; font-size: 0.68rem; border-radius: 4px; }
+    #playerWrap .time-text { font-size: 0.68rem; }
+    #playerWrap #volume { width: 45px !important; height: 4px; }
+    .top-right-controls { top: 6px; right: 6px; gap: 4px; }
+    .overlay-controls { padding: 10px 6px 5px; gap: 4px; }
+    .seek-bar { height: 4px; }
+    .center-play-btn { width: 42px; height: 42px; font-size: 16px; margin-bottom: 34px; }
+  }
+
+  /* 2. 스마트폰 가로 화면 (높이 제한 및 버튼 시인성/위치 고정) */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .player-wrap {
+      aspect-ratio: auto;
+      height: 78vh; /* 가로 화면에서 플레이어가 잘리지 않도록 높이 제한 */
+      max-height: 320px;
+    }
+    #playerWrap button { padding: 5px 10px; font-size: 0.8rem; }
+    .top-right-controls {
+      top: 10px;
+      right: 12px;
+      z-index: 40; /* 유튜브 상단 UI보다 위에 확실히 표시 */
+      flex-direction: column;
+      gap: 6px;
+    }
+    .overlay-controls { padding: 14px 12px 8px; gap: 6px; z-index: 40; }
+    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 24px; }
+  }
+
+  /* 3. 전체화면 모드일 때 컨트롤 위치 및 크기 보정 */
+  .player-wrap:fullscreen,
+  .player-wrap:-webkit-full-screen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: none !important;
+  }
+  .player-wrap:fullscreen .top-right-controls,
+  .player-wrap:-webkit-full-screen .top-right-controls {
+    top: 16px;
+    right: 16px;
+  }
+  .player-wrap:fullscreen #playerWrap button,
+  .player-wrap:-webkit-full-screen button {
+    padding: 7px 12px;
+    font-size: 0.88rem;
+  }
+ {
     .part-row { grid-template-columns: 75px 1fr auto auto; }
     button { padding: 5px 8px; font-size: 0.78rem; }
     .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 28px; }
