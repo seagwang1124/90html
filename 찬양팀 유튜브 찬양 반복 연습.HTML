@@ -26,28 +26,46 @@
   .center-overlay.hidden { opacity: 0; pointer-events: none; }
   .center-play-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
   
-    /* 우측 상단 보조 컨트롤 (속도조절, 전체화면) */
+      /* 왼쪽 상단 컨트롤 (재생 / 음소거+볼륨) */
+  .top-left-controls {
+    position: absolute; top: 8px; left: 8px; z-index: 25;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    transition: opacity 0.25s;
+  }
+  .top-left-controls.hidden { opacity: 0; pointer-events: none; }
+
+  /* 오른쪽 상단 컨트롤 (속도조절) */
   .top-right-controls {
-    position: absolute; top: 10px; right: 10px; z-index: 25;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    position: absolute; top: 8px; right: 8px; z-index: 35;
+    display: flex; flex-direction: column; align-items: flex-end;
     transition: opacity 0.25s;
   }
   .top-right-controls.hidden { opacity: 0; pointer-events: none; }
 
-  /* 속도 드롭다운 (우측 상단에서 아래로 열림) */
+  /* 속도 드롭다운 (슬림 & 겹침 방지) */
   .speed-wrap { position: relative; }
-  .speed-menu { display: none; position: absolute; top: 110%; right: 0; background: #1e293b; border: 1px solid var(--border); border-radius: 8px; padding: 4px; flex-direction: column; gap: 2px; min-width: 95px; z-index: 30; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .speed-menu {
+    display: none; position: absolute; top: calc(100% + 4px); right: 0;
+    background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px; flex-direction: column; gap: 2px;
+    min-width: 82px; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+  }
   .speed-menu.open { display: flex; }
-  .speed-menu button { text-align: left; border: none; background: transparent; padding: 6px 10px; width: 100%; }
+  .speed-menu button { text-align: center; border: none; background: transparent; padding: 5px 8px; width: 100%; font-size: 0.8rem; }
   .speed-menu button:hover { background: #334155; }
-  .speed-menu button.active { background: var(--primary); color: #fff; }
+  .speed-menu button.active { background: var(--primary); color: #fff; font-weight: 700; }
 
-  /* 하단 오버레이 컨트롤 (스크롤바 + 하단 2줄 버튼) */
-  .overlay-controls { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.92)); padding: 20px 10px 8px; z-index: 20; transition: opacity 0.25s; display: flex; flex-direction: column; gap: 6px; }
+  /* 하단 오버레이 컨트롤 (타임라인 한 칸 내림 + 우측 하단 전체화면) */
+  .overlay-controls {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.92));
+    padding: 16px 8px 8px; z-index: 20; transition: opacity 0.25s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
   .overlay-controls.hidden { opacity: 0; pointer-events: none; }
   .seek-bar { width: 100%; cursor: pointer; accent-color: var(--primary); height: 6px; border-radius: 4px; }
   .ctrl-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
-  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
 
   /* 재생화면 아래 A-B 반복 상세 패널 (세로 정렬) */
   .ab-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -63,63 +81,36 @@
   .part-label { font-weight: 600; text-align: center; background: var(--primary); border-color: var(--primary); }
   .part-label:hover { background: var(--primary-hover); }
   .share-row { display: flex; gap: 8px; }
-  .time-text { font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #e2e8f0; white-space: nowrap; }
+  .time-text { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: #e2e8f0; white-space: nowrap; }
 
-    /* 1. 스마트폰 세로 화면 (버튼 크기를 작고 슬림하게 줄여 중앙 재생버튼 확보) */
+  /* 1. 스마트폰 세로 화면 최적화 */
   @media (max-width: 600px) and (orientation: portrait) {
     .part-row { grid-template-columns: 72px 1fr auto auto; }
     button { padding: 5px 8px; font-size: 0.78rem; }
-
-    /* 플레이어 내부 버튼만 컴팩트하게 축소 */
     #playerWrap button { padding: 3px 6px; font-size: 0.68rem; border-radius: 4px; }
-    #playerWrap .time-text { font-size: 0.68rem; }
-    #playerWrap #volume { width: 45px !important; height: 4px; }
-    .top-right-controls { top: 6px; right: 6px; gap: 4px; }
-    .overlay-controls { padding: 10px 6px 5px; gap: 4px; }
-    .seek-bar { height: 4px; }
-    .center-play-btn { width: 42px; height: 42px; font-size: 16px; margin-bottom: 34px; }
+    #playerWrap .time-text { font-size: 0.66rem; }
+    #playerWrap #volume { width: 42px !important; height: 4px; }
+    .speed-menu { min-width: 68px; }
+    .speed-menu button { padding: 3px 6px; font-size: 0.68rem; }
+    .center-play-btn { width: 42px; height: 42px; font-size: 16px; }
   }
 
-  /* 2. 스마트폰 가로 화면 (높이 제한 및 버튼 시인성/위치 고정) */
+  /* 2. 스마트폰 가로 화면 최적화 */
   @media (max-height: 500px) and (orientation: landscape) {
-    .player-wrap {
-      aspect-ratio: auto;
-      height: 78vh; /* 가로 화면에서 플레이어가 잘리지 않도록 높이 제한 */
-      max-height: 320px;
-    }
-    #playerWrap button { padding: 5px 10px; font-size: 0.8rem; }
-    .top-right-controls {
-      top: 10px;
-      right: 12px;
-      z-index: 40; /* 유튜브 상단 UI보다 위에 확실히 표시 */
-      flex-direction: column;
-      gap: 6px;
-    }
-    .overlay-controls { padding: 14px 12px 8px; gap: 6px; z-index: 40; }
-    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 24px; }
+    .player-wrap { aspect-ratio: auto; height: 80vh; max-height: 330px; }
+    #playerWrap button { padding: 4px 8px; font-size: 0.76rem; }
+    .speed-menu button { padding: 4px 8px; font-size: 0.75rem; }
+    .center-play-btn { width: 48px; height: 48px; font-size: 18px; }
   }
 
-  /* 3. 전체화면 모드일 때 컨트롤 위치 및 크기 보정 */
+  /* 3. 전체화면 모드 최적화 */
   .player-wrap:fullscreen,
   .player-wrap:-webkit-full-screen {
-    width: 100vw !important;
-    height: 100vh !important;
-    max-height: none !important;
+    width: 100vw !important; height: 100vh !important; max-height: none !important;
   }
-  .player-wrap:fullscreen .top-right-controls,
-  .player-wrap:-webkit-full-screen .top-right-controls {
-    top: 16px;
-    right: 16px;
-  }
-  .player-wrap:fullscreen #playerWrap button,
+  .player-wrap:fullscreen button,
   .player-wrap:-webkit-full-screen button {
-    padding: 7px 12px;
-    font-size: 0.88rem;
-  }
- {
-    .part-row { grid-template-columns: 75px 1fr auto auto; }
-    button { padding: 5px 8px; font-size: 0.78rem; }
-    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 28px; }
+    padding: 7px 12px; font-size: 0.88rem;
   }
 </style>
 </head>
@@ -131,39 +122,41 @@
   </div>
 
   <div class="card" style="padding:12px;">
-        <div id="playerWrap" class="player-wrap">
+            <div id="playerWrap" class="player-wrap">
       <div id="player"></div>
       <div id="centerOverlay" class="center-overlay">
         <button id="centerPlay" class="center-play-btn" type="button">▶</button>
       </div>
 
-      <!-- 우측 상단 2줄 메뉴 -->
+      <!-- 1. 왼쪽 상단: 재생 + 음소거/볼륨바 (세로 2줄) -->
+      <div id="topLeftControls" class="top-left-controls">
+        <button id="playToggle" type="button">재생</button>
+        <div class="ctrl-group">
+          <button id="muteToggle" type="button">음소거</button>
+          <input type="range" id="volume" min="0" max="100" value="100" style="width:65px; cursor:pointer;" />
+        </div>
+      </div>
+
+      <!-- 2. 오른쪽 상단: 속도조절 -->
       <div id="topRightControls" class="top-right-controls">
         <div class="speed-wrap">
           <button id="speedBtn" type="button">속도조절</button>
           <div id="speedMenu" class="speed-menu"></div>
         </div>
-        <button id="fsToggle" type="button">전체화면</button>
       </div>
 
-      <!-- 하단 스크롤바 + 2줄 메뉴 -->
+      <!-- 3. 하단: 타임라인 바 + A/B 설정 + 시간 + 오른쪽 맨아래 전체화면 -->
       <div id="overlayControls" class="overlay-controls">
         <input type="range" id="seek" class="seek-bar" min="0" max="1000" value="0" />
-        <!-- 1줄: 기본 재생/음량/시간 -->
-        <div class="ctrl-line">
-          <div class="ctrl-group">
-            <button id="playToggle" type="button">재생</button>
-            <button id="muteToggle" type="button">음소거</button>
-            <input type="range" id="volume" min="0" max="100" value="100" style="width:65px; cursor:pointer;" />
-          </div>
-          <span id="timeLabel" class="time-text">0:00 / 0:00</span>
-        </div>
-        <!-- 2줄: A, B 구간 반복 설정 -->
         <div class="ctrl-line">
           <div class="ctrl-group">
             <button id="qSetA" type="button">A 설정</button>
             <button id="qSetB" type="button">B 설정</button>
             <button id="qToggleAB" type="button">A–B 반복: OFF</button>
+          </div>
+          <div class="ctrl-group">
+            <span id="timeLabel" class="time-text">0:00 / 0:00</span>
+            <button id="fsToggle" type="button">전체화면</button>
           </div>
         </div>
       </div>
@@ -221,15 +214,15 @@
     { key: 'p2',   label: '파트 2' }
   ];
 
-  var speedOptions = [
-    { label: '0.5x', rate: 0.5 },
-    { label: '0.75x', rate: 0.75 },
-    { label: '0.9x', rate: 0.9 },
-    { label: '1.0x (기본)', rate: 1.0 },
-    { label: '1.1x', rate: 1.1 },
-    { label: '1.25x', rate: 1.25 },
-    { label: '1.5x', rate: 1.5 }
+    var speedOptions = [
+    { label: '-0.75x', rate: 0.75 },
+    { label: '-0.9x',  rate: 0.9 },
+    { label: '1.0x',   rate: 1.0 },
+    { label: '1.1x',   rate: 1.1 },
+    { label: '1.25x',  rate: 1.25 },
+    { label: '1.5x',   rate: 1.5 }
   ];
+
 
   var player = null, currentVideoId = '', pendingVideoId = null;
   var aPoint = null, bPoint = null, abEnabled = false;
@@ -344,10 +337,15 @@
   function setCenterOverlay(show) {
     if (els.overlay) els.overlay.classList.toggle('hidden', !show);
   }
-    function setControlsOverlay(show) {
+      function setControlsOverlay(show) {
     if (els.overlayCtrl) els.overlayCtrl.classList.toggle('hidden', !show);
+    var tl = gid('topLeftControls');
+    if (tl) tl.classList.toggle('hidden', !show);
     var tr = gid('topRightControls');
     if (tr) tr.classList.toggle('hidden', !show);
+    if (!show && els.speedMenu) {
+      els.speedMenu.classList.remove('open');
+    }
   }
   function showControlsTemporarily() {
     setControlsOverlay(true);
@@ -605,8 +603,24 @@
     on(els.muteToggle, 'click', toggleMute);
     on(els.vol, 'input', function() { setVolume(this.value); });
 
-    on(els.speedBtn, 'click', function(e) { e.stopPropagation(); els.speedMenu.classList.toggle('open'); });
+        var speedCloseTimer = null;
+    on(els.speedBtn, 'click', function(e) {
+      e.stopPropagation();
+      var isOpen = els.speedMenu.classList.toggle('open');
+      clearTimeout(speedCloseTimer);
+      if (isOpen) {
+        speedCloseTimer = setTimeout(function() {
+          if (els.speedMenu) els.speedMenu.classList.remove('open');
+        }, 3500);
+      }
+    });
     on(document, 'click', function() { if (els.speedMenu) els.speedMenu.classList.remove('open'); });
+    on(els.playerWrap, 'touchstart', function(e) {
+      if (els.speedMenu && !els.speedMenu.contains(e.target) && e.target !== els.speedBtn) {
+        els.speedMenu.classList.remove('open');
+      }
+      showControlsTemporarily();
+    }, { passive: true });
     on(els.fsToggle, 'click', toggleFullscreen);
 
     if (els.seek) {
