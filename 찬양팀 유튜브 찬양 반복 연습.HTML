@@ -26,68 +26,49 @@
   .center-overlay.hidden { opacity: 0; pointer-events: none; }
   .center-play-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
   
-  .overlay-controls { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); padding: 24px 12px 10px; z-index: 20; transition: opacity 0.25s; display: flex; flex-direction: column; gap: 8px; }
-  .overlay-controls.hidden { opacity: 0; pointer-events: none; }
-  .seek-bar { width: 100%; cursor: pointer; accent-color: var(--primary); height: 6px; border-radius: 4px; }
-  .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  
-  button { background: #334155; color: #fff; border: 1px solid #475569; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
-  button:hover { background: #475569; }
-  button.primary { background: var(--primary); border-color: var(--primary); }
-  button.primary:hover { background: var(--primary-hover); }
-  button.active { background: var(--success); border-color: var(--success); color: #000; font-weight: 700; }
-  button.danger { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
-  
+    /* 우측 상단 보조 컨트롤 (속도조절, 전체화면) */
+  .top-right-controls {
+    position: absolute; top: 10px; right: 10px; z-index: 25;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    transition: opacity 0.25s;
+  }
+  .top-right-controls.hidden { opacity: 0; pointer-events: none; }
+
+  /* 속도 드롭다운 (우측 상단에서 아래로 열림) */
   .speed-wrap { position: relative; }
-  .speed-menu { display: none; position: absolute; bottom: 110%; left: 0; background: #1e293b; border: 1px solid var(--border); border-radius: 8px; padding: 4px; flex-direction: column; gap: 2px; min-width: 90px; z-index: 30; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .speed-menu { display: none; position: absolute; top: 110%; right: 0; background: #1e293b; border: 1px solid var(--border); border-radius: 8px; padding: 4px; flex-direction: column; gap: 2px; min-width: 95px; z-index: 30; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
   .speed-menu.open { display: flex; }
-  .speed-menu button { text-align: left; border: none; background: transparent; padding: 6px 10px; }
+  .speed-menu button { text-align: left; border: none; background: transparent; padding: 6px 10px; width: 100%; }
   .speed-menu button:hover { background: #334155; }
   .speed-menu button.active { background: var(--primary); color: #fff; }
 
-  .ab-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+  /* 하단 오버레이 컨트롤 (스크롤바 + 하단 2줄 버튼) */
+  .overlay-controls { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.92)); padding: 20px 10px 8px; z-index: 20; transition: opacity 0.25s; display: flex; flex-direction: column; gap: 6px; }
+  .overlay-controls.hidden { opacity: 0; pointer-events: none; }
+  .seek-bar { width: 100%; cursor: pointer; accent-color: var(--primary); height: 6px; border-radius: 4px; }
+  .ctrl-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+  .ctrl-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+
+  /* 재생화면 아래 A-B 반복 상세 패널 (세로 정렬) */
+  .ab-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .ab-panel .ctrl-group { flex-wrap: wrap; }
   .ab-tags { display: flex; gap: 8px; font-size: 0.85rem; }
   .tag { background: #0f172a; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); }
   .tag.off { color: var(--muted); }
   .error-msg { color: #f87171; font-size: 0.85rem; min-height: 20px; }
 
+  /* 파트 리스트 및 공유 링크 */
   .part-list { display: flex; flex-direction: column; gap: 8px; }
   .part-row { display: grid; grid-template-columns: 90px 1fr auto auto; gap: 6px; align-items: center; }
   .part-label { font-weight: 600; text-align: center; background: var(--primary); border-color: var(--primary); }
   .part-label:hover { background: var(--primary-hover); }
-
   .share-row { display: flex; gap: 8px; }
-  .time-text { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: #e2e8f0; }
-  
-    /* 전체화면일 때 컨트롤 바 최적화 */
-  .player-wrap:fullscreen .overlay-controls,
-  .player-wrap:-webkit-full-screen .overlay-controls {
-    padding: 32px 20px 16px;
-  }
-  .player-wrap:fullscreen .seek-bar,
-  .player-wrap:-webkit-full-screen .seek-bar {
-    height: 10px;
-  }
+  .time-text { font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #e2e8f0; white-space: nowrap; }
 
-  /* 모바일 세로 화면에서 버튼 겹침 방지 */
   @media (max-width: 600px) {
     .part-row { grid-template-columns: 75px 1fr auto auto; }
     button { padding: 5px 8px; font-size: 0.78rem; }
-    .overlay-controls { padding: 14px 8px 6px; gap: 4px; }
-    .ctrl-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding-bottom: 2px; }
-    .ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
-    .center-play-btn { width: 50px; height: 50px; font-size: 20px; margin-bottom: 26px; }
-  }
-    
-    /* 모바일에서 하단 컨트롤 바를 한 줄로 유지해 화면 가림 방지 */
-    .overlay-controls { padding: 12px 8px 6px; gap: 4px; }
-    .ctrl-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding-bottom: 2px; }
-    .ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
-    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 24px; }
-  } {
-    .part-row { grid-template-columns: 75px 1fr auto auto; }
-    button { padding: 5px 8px; font-size: 0.8rem; }
+    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 28px; }
   }
 </style>
 </head>
@@ -99,34 +80,43 @@
   </div>
 
   <div class="card" style="padding:12px;">
-    <div id="playerWrap" class="player-wrap">
+        <div id="playerWrap" class="player-wrap">
       <div id="player"></div>
       <div id="centerOverlay" class="center-overlay">
         <button id="centerPlay" class="center-play-btn" type="button">▶</button>
       </div>
+
+      <!-- 우측 상단 2줄 메뉴 -->
+      <div id="topRightControls" class="top-right-controls">
+        <div class="speed-wrap">
+          <button id="speedBtn" type="button">속도조절</button>
+          <div id="speedMenu" class="speed-menu"></div>
+        </div>
+        <button id="fsToggle" type="button">전체화면</button>
+      </div>
+
+      <!-- 하단 스크롤바 + 2줄 메뉴 -->
       <div id="overlayControls" class="overlay-controls">
         <input type="range" id="seek" class="seek-bar" min="0" max="1000" value="0" />
-        <div class="ctrl-row">
+        <!-- 1줄: 기본 재생/음량/시간 -->
+        <div class="ctrl-line">
           <div class="ctrl-group">
             <button id="playToggle" type="button">재생</button>
             <button id="muteToggle" type="button">음소거</button>
-            <input type="range" id="volume" min="0" max="100" value="100" style="width:70px; cursor:pointer;" />
-            <span id="timeLabel" class="time-text">0:00 / 0:00</span>
+            <input type="range" id="volume" min="0" max="100" value="100" style="width:65px; cursor:pointer;" />
           </div>
+          <span id="timeLabel" class="time-text">0:00 / 0:00</span>
+        </div>
+        <!-- 2줄: A, B 구간 반복 설정 -->
+        <div class="ctrl-line">
           <div class="ctrl-group">
-            <div class="speed-wrap">
-              <button id="speedBtn" type="button">속도조절</button>
-              <div id="speedMenu" class="speed-menu"></div>
-            </div>
             <button id="qSetA" type="button">A 설정</button>
             <button id="qSetB" type="button">B 설정</button>
             <button id="qToggleAB" type="button">A–B 반복: OFF</button>
-            <button id="fsToggle" type="button">전체화면</button>
           </div>
         </div>
       </div>
     </div>
-
     <div class="ab-panel" style="margin-top:12px;">
       <div class="ctrl-group">
         <button id="setA" type="button">A 지점 설정</button>
