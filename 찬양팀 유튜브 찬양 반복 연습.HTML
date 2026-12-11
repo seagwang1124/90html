@@ -293,8 +293,10 @@
   function setCenterOverlay(show) {
     if (els.overlay) els.overlay.classList.toggle('hidden', !show);
   }
-  function setControlsOverlay(show) {
+    function setControlsOverlay(show) {
     if (els.overlayCtrl) els.overlayCtrl.classList.toggle('hidden', !show);
+    var tr = gid('topRightControls');
+    if (tr) tr.classList.toggle('hidden', !show);
   }
   function showControlsTemporarily() {
     setControlsOverlay(true);
