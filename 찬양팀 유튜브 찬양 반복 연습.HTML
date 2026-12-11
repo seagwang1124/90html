@@ -42,18 +42,21 @@
   }
   .top-right-controls.hidden { opacity: 0; pointer-events: none; }
 
-  /* 속도 드롭다운 (슬림 & 겹침 방지) */
+    /* 속도 드롭다운 (속도조절 버튼 자리에서 바로 열림 + 선명한 배경) */
   .speed-wrap { position: relative; }
   .speed-menu {
-    display: none; position: absolute; top: calc(100% + 4px); right: 0;
-    background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border);
-    border-radius: 8px; padding: 4px; flex-direction: column; gap: 2px;
-    min-width: 82px; z-index: 50; box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+    display: none; position: absolute; top: 0; right: 0;
+    background: rgba(15, 23, 42, 0.96); border: 1px solid #475569;
+    border-radius: 6px; padding: 3px; flex-direction: column; gap: 2px;
+    min-width: 72px; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,0.85);
   }
   .speed-menu.open { display: flex; }
-  .speed-menu button { text-align: center; border: none; background: transparent; padding: 5px 8px; width: 100%; font-size: 0.8rem; }
+  .speed-menu button {
+    text-align: center; border: none; background: transparent;
+    color: #f8fafc !important; padding: 3px 6px; width: 100%; font-size: 0.72rem;
+  }
   .speed-menu button:hover { background: #334155; }
-  .speed-menu button.active { background: var(--primary); color: #fff; font-weight: 700; }
+  .speed-menu button.active { background: var(--primary); color: #ffffff !important; font-weight: 700; }
 
   /* 하단 오버레이 컨트롤 (타임라인 한 칸 내림 + 우측 하단 전체화면) */
   .overlay-controls {
@@ -336,11 +339,14 @@
       btn.type = 'button';
       btn.textContent = opt.label;
       if (opt.rate === currentSpeedRate) btn.classList.add('active');
-      on(btn, 'click', function(e) {
+            on(btn, 'click', function(e) {
         e.stopPropagation();
         currentSpeedRate = opt.rate;
         try { if (player && player.setPlaybackRate) player.setPlaybackRate(opt.rate); } catch (err) {}
-        if (els.speedBtn) els.speedBtn.textContent = opt.rate === 1.0 ? '속도조절' : '속도: ' + opt.rate + 'x';
+        if (els.speedBtn) {
+          els.speedBtn.textContent = opt.rate === 1.0 ? '속도조절' : '속도: ' + opt.rate + 'x';
+          els.speedBtn.style.visibility = 'visible';
+        }
         els.speedMenu.classList.remove('open');
         buildSpeedMenu();
       });
@@ -351,7 +357,7 @@
   function setCenterOverlay(show) {
     if (els.overlay) els.overlay.classList.toggle('hidden', !show);
   }
-      function setControlsOverlay(show) {
+        function setControlsOverlay(show) {
     if (els.overlayCtrl) els.overlayCtrl.classList.toggle('hidden', !show);
     var tl = gid('topLeftControls');
     if (tl) tl.classList.toggle('hidden', !show);
@@ -359,6 +365,7 @@
     if (tr) tr.classList.toggle('hidden', !show);
     if (!show && els.speedMenu) {
       els.speedMenu.classList.remove('open');
+      if (els.speedBtn) els.speedBtn.style.visibility = 'visible';
     }
   }
   function showControlsTemporarily() {
@@ -617,25 +624,30 @@
     on(els.muteToggle, 'click', toggleMute);
     on(els.vol, 'input', function() { setVolume(this.value); });
 
-        var speedCloseTimer = null;
+           var speedCloseTimer = null;
+    function closeSpeedMenu() {
+      if (els.speedMenu) els.speedMenu.classList.remove('open');
+      if (els.speedBtn) els.speedBtn.style.visibility = 'visible';
+    }
+
     on(els.speedBtn, 'click', function(e) {
       e.stopPropagation();
       var isOpen = els.speedMenu.classList.toggle('open');
       clearTimeout(speedCloseTimer);
       if (isOpen) {
-        speedCloseTimer = setTimeout(function() {
-          if (els.speedMenu) els.speedMenu.classList.remove('open');
-        }, 3500);
+        els.speedBtn.style.visibility = 'hidden';
+        speedCloseTimer = setTimeout(closeSpeedMenu, 3500);
+      } else {
+        els.speedBtn.style.visibility = 'visible';
       }
     });
-    on(document, 'click', function() { if (els.speedMenu) els.speedMenu.classList.remove('open'); });
+    on(document, 'click', closeSpeedMenu);
     on(els.playerWrap, 'touchstart', function(e) {
       if (els.speedMenu && !els.speedMenu.contains(e.target) && e.target !== els.speedBtn) {
-        els.speedMenu.classList.remove('open');
+        closeSpeedMenu();
       }
       showControlsTemporarily();
     }, { passive: true });
-    on(els.fsToggle, 'click', toggleFullscreen);
 
     if (els.seek) {
       on(els.seek, 'mousedown', function() { userDragging = true; });
