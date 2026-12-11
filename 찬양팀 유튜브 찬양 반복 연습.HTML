@@ -60,7 +60,32 @@
   .share-row { display: flex; gap: 8px; }
   .time-text { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: #e2e8f0; }
   
+    /* 전체화면일 때 컨트롤 바 최적화 */
+  .player-wrap:fullscreen .overlay-controls,
+  .player-wrap:-webkit-full-screen .overlay-controls {
+    padding: 32px 20px 16px;
+  }
+  .player-wrap:fullscreen .seek-bar,
+  .player-wrap:-webkit-full-screen .seek-bar {
+    height: 10px;
+  }
+
+  /* 모바일 세로 화면에서 버튼 겹침 방지 */
   @media (max-width: 600px) {
+    .part-row { grid-template-columns: 75px 1fr auto auto; }
+    button { padding: 5px 8px; font-size: 0.78rem; }
+    .overlay-controls { padding: 14px 8px 6px; gap: 4px; }
+    .ctrl-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding-bottom: 2px; }
+    .ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
+    .center-play-btn { width: 50px; height: 50px; font-size: 20px; margin-bottom: 26px; }
+  }
+    
+    /* 모바일에서 하단 컨트롤 바를 한 줄로 유지해 화면 가림 방지 */
+    .overlay-controls { padding: 12px 8px 6px; gap: 4px; }
+    .ctrl-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding-bottom: 2px; }
+    .ctrl-group { flex-wrap: nowrap; flex-shrink: 0; }
+    .center-play-btn { width: 52px; height: 52px; font-size: 20px; margin-bottom: 24px; }
+  } {
     .part-row { grid-template-columns: 75px 1fr auto auto; }
     button { padding: 5px 8px; font-size: 0.8rem; }
   }
@@ -526,6 +551,14 @@
     on(els.centerBtn, 'click', function(e) { e.stopPropagation(); togglePlayPause(); });
     on(els.overlay, 'click', togglePlayPause);
     on(els.playerWrap, 'mousemove', showControlsTemporarily);
+    on(els.playerWrap, 'touchstart', function() {
+      showControlsTemporarily();
+    }, { passive: true });
+    on(els.playerWrap, 'click', function() {
+      showControlsTemporarily();
+    });
+    on(els.playerWrap, 'touchstart', showControlsTemporarily, { passive: true });
+    on(els.playerWrap, 'click', showControlsTemporarily);
     on(els.muteToggle, 'click', toggleMute);
     on(els.vol, 'input', function() { setVolume(this.value); });
 
