@@ -67,6 +67,21 @@
   .ctrl-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
   .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
 
+  /* 타임라인 바 바로 위 오른쪽 끝 재생시간 표시줄 */
+  .time-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 2px;
+    margin-bottom: -2px;
+  }
+
+  /* 플레이어 안의 모든 버튼 글자가 세로로 꺾이지 않도록 강제 고정 */
+  #playerWrap button {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+  }
+
   /* 재생화면 아래 A-B 반복 상세 패널 (세로 정렬) */
   .ab-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
   .ab-panel .ctrl-group { flex-wrap: wrap; }
@@ -145,8 +160,11 @@
         </div>
       </div>
 
-      <!-- 3. 하단: 타임라인 바 + A/B 설정 + 시간 + 오른쪽 맨아래 전체화면 -->
+      <!-- 3. 하단: 시간(우측 상단) + 타임라인 바 + A/B 설정 + 전체화면 -->
       <div id="overlayControls" class="overlay-controls">
+        <div class="time-row">
+          <span id="timeLabel" class="time-text">0:00 / 0:00</span>
+        </div>
         <input type="range" id="seek" class="seek-bar" min="0" max="1000" value="0" />
         <div class="ctrl-line">
           <div class="ctrl-group">
@@ -154,13 +172,9 @@
             <button id="qSetB" type="button">B 설정</button>
             <button id="qToggleAB" type="button">A–B 반복: OFF</button>
           </div>
-          <div class="ctrl-group">
-            <span id="timeLabel" class="time-text">0:00 / 0:00</span>
-            <button id="fsToggle" type="button">전체화면</button>
-          </div>
+          <button id="fsToggle" type="button">전체화면</button>
         </div>
       </div>
-    </div>
     <div class="ab-panel" style="margin-top:12px;">
       <div class="ctrl-group">
         <button id="setA" type="button">A 지점 설정</button>
