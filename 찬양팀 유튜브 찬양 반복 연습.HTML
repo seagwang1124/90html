@@ -243,24 +243,25 @@
     <input type="text" id="songTitleInput" placeholder="곡 제목을 입력하세요 (공유 링크에 함께 저장됩니다)" />
   </div>
 
-  <div class="card" style="padding:12px;">
-            <div id="playerWrap" class="player-wrap">
-      <div id="player"></div>
-      <div id="touchShield" class="touch-shield"></div>
-      <div id="centerOverlay" class="center-overlay">
-<!-- 화면 안 상단 퀵 파트 버튼 (전체화면에서도 파트 전환 가능) -->
-      <div id="topQuickParts" class="top-quick-parts"></div>
-        <button id="centerPlay" class="center-play-btn" type="button">▶</button>
-      </div>
-
-      <!-- 1. 왼쪽 상단: 재생 + 음소거/볼륨바 (세로 2줄) -->
-      <div id="topLeftControls" class="top-left-controls">
-        <button id="playToggle" type="button">재생</button>
-        <div class="ctrl-group">
-          <button id="muteToggle" type="button">음소거</button>
-          <input type="range" id="volume" min="0" max="100" value="100" style="width:65px; cursor:pointer;" />
+ <div class="card" style="padding:12px;">
+      <div id="playerWrap" class="player-wrap">
+        <div id="player"></div>
+        <div id="touchShield" class="touch-shield"></div>
+        <div id="centerOverlay" class="center-overlay">
+          <button id="centerPlay" class="center-play-btn" type="button">▶</button>
         </div>
-      </div>
+
+        <!-- 화면 안 상단 퀵 파트 버튼 (centerOverlay 바깥에 위치해야 재생 중에도 표시됨) -->
+        <div id="topQuickParts" class="top-quick-parts"></div>
+
+        <!-- 1. 왼쪽 상단: 재생 + 음소거/볼륨바 (세로 2줄) -->
+        <div id="topLeftControls" class="top-left-controls">
+          <button id="playToggle" type="button">재생</button>
+          <div class="ctrl-group">
+            <button id="muteToggle" type="button">음소거</button>
+            <input type="range" id="volume" min="0" max="100" value="100" style="width:65px; cursor:pointer;" />
+          </div>
+        </div>
 
       <!-- 2. 오른쪽 상단: 속도조절 -->
       <div id="topRightControls" class="top-right-controls">
