@@ -33,10 +33,81 @@
   .center-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); cursor: pointer; z-index: 10; transition: opacity 0.2s; }
   .center-overlay.hidden { opacity: 0; pointer-events: none; }
   .center-play-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--primary); color: #fff; border: none; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-  
+
+  /* 제목 헤더 및 링크닫기 버튼 */
+  .title-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* 화면 안 상단 퀵 파트 버튼 줄 */
+  .top-quick-parts {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    transition: opacity 0.25s;
+  }
+  .top-quick-parts.hidden { opacity: 0; pointer-events: none; }
+  .top-quick-parts button {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #475569;
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    border-radius: 14px;
+  }
+
+  /* 플레이어 바로 아래 퀵 파트 바 */
+  .bottom-quick-parts {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .bottom-quick-parts button {
+    padding: 8px 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    .bottom-quick-parts {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* 공통: 현재 재생 중인 파트 강조 / 링크 없는 파트 흐리게 */
+  button.qp-btn.active-part {
+    background: var(--primary) !important;
+    border-color: #60a5fa !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+  button.qp-btn.empty-part {
+    opacity: 0.45;
+  }
+
+  /* 좌·우 컨트롤을 상단 퀵 파트 버튼과 겹치지 않게 약 2줄(44px) 아래로 이동 */
+  .top-left-controls {
+    position: absolute; top: 44px; left: 8px; z-index: 25;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    transition: opacity 0.25s;
+  }
+  .top-right-controls {
+    position: absolute; top: 44px; right: 8px; z-index: 35;
+    display: flex; flex-direction: column; align-items: flex-end;
+    transition: opacity 0.25s;
+  }
+
       /* 왼쪽 상단 컨트롤 (재생 / 음소거+볼륨) */
   .top-left-controls {
-    position: absolute; top: 8px; left: 8px; z-index: 25;
+    position: absolute; top: 42px; left: 8px; z-index: 25;
     display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
     transition: opacity 0.25s;
   }
@@ -44,7 +115,7 @@
 
   /* 오른쪽 상단 컨트롤 (속도조절) */
   .top-right-controls {
-    position: absolute; top: 8px; right: 8px; z-index: 35;
+    position: absolute; top: 42px; right: 8px; z-index: 35;
     display: flex; flex-direction: column; align-items: flex-end;
     transition: opacity 0.25s;
   }
@@ -157,8 +228,12 @@
 </head>
 <body>
 <div class="container">
+   <!-- 곡 제목 영역 -->
   <div class="card title-box">
-    <div id="displaySongTitle" class="display-title">곡 제목이 여기에 표시됩니다</div>
+    <div class="title-header">
+      <div id="displaySongTitle" class="display-title">곡 제목이 여기에 표시됩니다</div>
+      <button id="toggleLinksBtn" type="button">링크닫기</button>
+    </div>
     <input type="text" id="songTitleInput" placeholder="곡 제목을 입력하세요 (공유 링크에 함께 저장됩니다)" />
   </div>
 
@@ -167,6 +242,8 @@
       <div id="player"></div>
       <div id="touchShield" class="touch-shield"></div>
       <div id="centerOverlay" class="center-overlay">
+<!-- 화면 안 상단 퀵 파트 버튼 (전체화면에서도 파트 전환 가능) -->
+      <div id="topQuickParts" class="top-quick-parts"></div>
         <button id="centerPlay" class="center-play-btn" type="button">▶</button>
       </div>
 
@@ -219,6 +296,28 @@
       <a id="openYT" href="#" target="_blank" style="color:#60a5fa; font-size:0.85rem;">↗ 유튜브에서 직접 열기</a>
     </div>
   </div>
+  <!-- 플레이어 바로 아래 퀵 파트 버튼 바 (링크를 닫았을 때도 편리하게 사용) -->
+  <div class="card" style="padding:10px 12px;">
+    <div id="bottomQuickParts" class="bottom-quick-parts"></div>
+  </div>
+
+  <!-- 접고 펼 수 있는 링크 관리 영역 -->
+  <div id="linksSection" style="display:flex; flex-direction:column; gap:16px;">
+    <!-- 파트별 링크 입력 영역 -->
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:10px;">파트별 유튜브 링크 (파트 버튼을 누르면 재생됩니다)</div>
+      <div id="partList" class="part-list"></div>
+    </div>
+
+    <!-- 공유 링크 생성 영역 -->
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">현재 세팅 공유 링크</div>
+      <div class="share-row">
+        <input type="text" id="shareLink" readonly placeholder="링크를 입력하면 공유 주소가 자동 생성됩니다" />
+        <button id="copyShare" class="primary" type="button">링크 복사</button>
+      </div>
+    </div>
+  </div>
 
   <div class="card">
     <div style="font-weight:700; margin-bottom:10px;">파트별 유튜브 링크 (파트 버튼을 누르면 재생됩니다)</div>
@@ -254,6 +353,56 @@
     { key: 'p1',   label: '파트 1' },
     { key: 'p2',   label: '파트 2' }
   ];
+
+  var quickLabels = {
+    full: '합창',
+    sop:  'Sop',
+    alt:  'Alt',
+    ten:  'Ten',
+    bas:  'Bas',
+    p1:   'P1',
+    p2:   'P2'
+  };
+  var activePartKey = '';
+
+  function renderQuickPartButtons() {
+    var containers = [gid('topQuickParts'), gid('bottomQuickParts')];
+    containers.forEach(function(box) {
+      if (!box) return;
+      box.innerHTML = '';
+      partDefs.forEach(function(def) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qp-btn';
+        btn.dataset.key = def.key;
+        btn.textContent = quickLabels[def.key] || def.label;
+        on(btn, 'click', function(e) {
+          e.stopPropagation();
+          var inp = partEls[def.key] && partEls[def.key].input;
+          if (inp && extractYouTubeId(inp.value)) {
+            activePartKey = def.key;
+            tryPlayFromInput(inp);
+            syncQuickPartStates();
+          } else {
+            showError((quickLabels[def.key] || def.label) + ' 파트에 등록된 링크가 없습니다.');
+          }
+        });
+        box.appendChild(btn);
+      });
+    });
+    syncQuickPartStates();
+  }
+
+  function syncQuickPartStates() {
+    var btns = document.querySelectorAll('.qp-btn');
+    btns.forEach(function(btn) {
+      var k = btn.dataset.key;
+      var inp = partEls[k] && partEls[k].input;
+      var hasLink = !!(inp && extractYouTubeId(inp.value));
+      btn.classList.toggle('empty-part', !hasLink);
+      btn.classList.toggle('active-part', k === activePartKey && hasLink);
+    });
+  }
 
     var speedOptions = [
     { label: '-0.75x', rate: 0.75 },
@@ -385,6 +534,8 @@
     if (els.overlayCtrl) els.overlayCtrl.classList.toggle('hidden', !show);
     var tl = gid('topLeftControls');
     if (tl) tl.classList.toggle('hidden', !show);
+    var tqp = gid('topQuickParts');
+    if (tqp) tqp.classList.toggle('hidden', !show);
     var tr = gid('topRightControls');
     if (tr) tr.classList.toggle('hidden', !show);
     if (!show && els.speedMenu) {
@@ -667,6 +818,20 @@
     };
 
     renderPartRows();
+    renderQuickPartButtons();
+
+    // 링크닫기 / 링크열기 토글 기능
+    var toggleLinksBtn = gid('toggleLinksBtn');
+    var linksSection = gid('linksSection');
+    var songTitleInput = gid('songTitleInput');
+    var linksVisible = true;
+    on(toggleLinksBtn, 'click', function() {
+      linksVisible = !linksVisible;
+      if (linksSection) linksSection.style.display = linksVisible ? 'flex' : 'none';
+      if (songTitleInput) songTitleInput.style.display = linksVisible ? 'block' : 'none';
+      toggleLinksBtn.textContent = linksVisible ? '링크닫기' : '링크열기';
+    });
+
     buildSpeedMenu();
 
     on(els.playToggle, 'click', togglePlayPause);
