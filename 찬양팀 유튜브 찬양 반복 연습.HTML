@@ -178,6 +178,12 @@
   .part-label { font-weight: 600; text-align: center; background: var(--primary); border-color: var(--primary); }
   .part-label:hover { background: var(--primary-hover); }
   .share-row { display: flex; gap: 8px; }
+  .share-row button {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    flex-shrink: 0;
+  }
+
   .time-text { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: #e2e8f0; white-space: nowrap; }
 
   /* 1. 스마트폰 세로 화면 최적화 */
@@ -786,23 +792,28 @@
     if (els.fsToggle) els.fsToggle.textContent = '전체화면 종료';
   }
 
-  function updateShareLink() {
+    function updateShareLink() {
     if (!els.share) return;
-    var baseUrl = window.location.href.split('?')[0];
-    var url = new URL(baseUrl);
-    if (els.titleInput && els.titleInput.value.trim()) url.searchParams.set('t', els.titleInput.value.trim());
-    if (currentVideoId) url.searchParams.set('v', currentVideoId);
+    var baseUrl = window.location.href.split('?')[0].split('#')[0];
+    var q = [];
+    if (els.titleInput && els.titleInput.value.trim()) {
+      q.push('t=' + encodeURIComponent(els.titleInput.value.trim()));
+    }
+    if (currentVideoId) {
+      q.push('v=' + encodeURIComponent(currentVideoId));
+    }
     partDefs.forEach(function(def) {
       var inp = partEls[def.key] && partEls[def.key].input;
       var id = inp ? extractYouTubeId(inp.value) : '';
-      if (id) url.searchParams.set(def.key, id);
+      if (id) q.push(def.key + '=' + encodeURIComponent(id));
     });
     if (aPoint != null && bPoint != null && bPoint > aPoint) {
-      url.searchParams.set('a', aPoint.toFixed(1));
-      url.searchParams.set('b', bPoint.toFixed(1));
+      q.push('a=' + aPoint.toFixed(1));
+      q.push('b=' + bPoint.toFixed(1));
     }
-    els.share.value = url.toString();
+    els.share.value = q.length > 0 ? (baseUrl + '?' + q.join('&')) : baseUrl;
   }
+
 
   function init() {
     els = {
@@ -953,7 +964,9 @@
       if (v && extractYouTubeId(v)) loadVideo(extractYouTubeId(v));
     } catch (e) {}
 
-    updateABUI();
+        updateABUI();
+        updateShareLink();
+
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
