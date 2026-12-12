@@ -56,9 +56,10 @@
     transition: opacity 0.25s;
   }
   .top-quick-parts.hidden { opacity: 0; pointer-events: none; }
-  .top-quick-parts button {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid #475569;
+    .top-quick-parts button {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #64748b;
+    color: #ffffff !important;
     padding: 4px 9px;
     font-size: 0.76rem;
     border-radius: 14px;
@@ -316,26 +317,13 @@
       <div id="partList" class="part-list"></div>
     </div>
 
-    <!-- 공유 링크 생성 영역 -->
+ <!-- 공유 링크 생성 영역 -->
     <div class="card">
       <div style="font-weight:700; margin-bottom:8px;">현재 세팅 공유 링크</div>
       <div class="share-row">
         <input type="text" id="shareLink" readonly placeholder="링크를 입력하면 공유 주소가 자동 생성됩니다" />
         <button id="copyShare" class="primary" type="button">링크 복사</button>
       </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div style="font-weight:700; margin-bottom:10px;">파트별 유튜브 링크 (파트 버튼을 누르면 재생됩니다)</div>
-    <div id="partList" class="part-list"></div>
-  </div>
-
-  <div class="card">
-    <div style="font-weight:700; margin-bottom:8px;">현재 세팅 공유 링크</div>
-    <div class="share-row">
-      <input type="text" id="shareLink" readonly placeholder="링크를 입력하면 공유 주소가 자동 생성됩니다" />
-      <button id="copyShare" class="primary" type="button">링크 복사</button>
     </div>
   </div>
 </div>
@@ -793,26 +781,34 @@
     if (els.fsToggle) els.fsToggle.textContent = '전체화면 종료';
   }
 
-    function updateShareLink() {
-    if (!els.share) return;
+      function updateShareLink() {
+    var shareInput = document.getElementById('shareLink');
+    if (!shareInput) return;
+
     var baseUrl = window.location.href.split('?')[0].split('#')[0];
     var q = [];
-    if (els.titleInput && els.titleInput.value.trim()) {
-      q.push('t=' + encodeURIComponent(els.titleInput.value.trim()));
+
+    var titleEl = document.getElementById('songTitleInput');
+    if (titleEl && titleEl.value.trim()) {
+      q.push('t=' + encodeURIComponent(titleEl.value.trim()));
     }
     if (currentVideoId) {
       q.push('v=' + encodeURIComponent(currentVideoId));
     }
-    partDefs.forEach(function(def) {
-      var inp = partEls[def.key] && partEls[def.key].input;
+    for (var i = 0; i < partDefs.length; i++) {
+      var k = partDefs[i].key;
+      var inp = partEls[k] && partEls[k].input;
       var id = inp ? extractYouTubeId(inp.value) : '';
-      if (id) q.push(def.key + '=' + encodeURIComponent(id));
-    });
+      if (id) {
+        q.push(k + '=' + encodeURIComponent(id));
+      }
+    }
     if (aPoint != null && bPoint != null && bPoint > aPoint) {
       q.push('a=' + aPoint.toFixed(1));
       q.push('b=' + bPoint.toFixed(1));
     }
-    els.share.value = q.length > 0 ? (baseUrl + '?' + q.join('&')) : baseUrl;
+
+    shareInput.value = q.length > 0 ? (baseUrl + '?' + q.join('&')) : baseUrl;
   }
 
 
