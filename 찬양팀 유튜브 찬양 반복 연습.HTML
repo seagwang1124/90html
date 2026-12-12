@@ -317,16 +317,20 @@
       <div id="partList" class="part-list"></div>
     </div>
 
- <!-- 공유 링크 생성 영역 -->
+    <!-- 공유 링크 생성 영역 -->
     <div class="card">
-      <div style="font-weight:700; margin-bottom:8px;">현재 세팅 공유 링크</div>
-      <div class="share-row">
+      <div style="font-weight:700; margin-bottom:6px;">1. 기본 공유 링크 (링크 창 열림 상태)</div>
+      <div class="share-row" style="margin-bottom:12px;">
         <input type="text" id="shareLink" readonly placeholder="링크를 입력하면 공유 주소가 자동 생성됩니다" />
         <button id="copyShare" class="primary" type="button">링크 복사</button>
       </div>
+
+      <div style="font-weight:700; margin-bottom:6px; color:#60a5fa;">2. 단원 공유용 링크 (링크 창 닫힘 상태 - 제목/영상/파트만 표시)</div>
+      <div class="share-row">
+        <input type="text" id="shareLinkClosed" readonly placeholder="링크를 입력하면 닫힘 모드 주소가 자동 생성됩니다" />
+        <button id="copyShareClosed" class="primary" type="button">링크 복사</button>
+      </div>
     </div>
-  </div>
-</div>
 
 <script>
 (function(){
@@ -808,7 +812,15 @@
       q.push('b=' + bPoint.toFixed(1));
     }
 
-    shareInput.value = q.length > 0 ? (baseUrl + '?' + q.join('&')) : baseUrl;
+        var finalUrl = q.length > 0 ? (baseUrl + '?' + q.join('&')) : baseUrl;
+    shareInput.value = finalUrl;
+
+    var shareClosedInput = document.getElementById('shareLinkClosed');
+    if (shareClosedInput) {
+      var qClosed = q.slice();
+      qClosed.push('hide=1');
+      shareClosedInput.value = baseUrl + '?' + qClosed.join('&');
+    }
   }
 
 
@@ -828,16 +840,37 @@
     renderPartRows();
     renderQuickPartButtons();
 
-    // 링크닫기 / 링크열기 토글 기능
+       // 링크닫기 / 링크열기 토글 기능 (외부에서 setLinksVisible로 제어 가능하게 구성)
     var toggleLinksBtn = gid('toggleLinksBtn');
     var linksSection = gid('linksSection');
     var songTitleInput = gid('songTitleInput');
     var linksVisible = true;
-    on(toggleLinksBtn, 'click', function() {
-      linksVisible = !linksVisible;
+
+    function setLinksVisible(visible) {
+      linksVisible = visible;
       if (linksSection) linksSection.style.display = linksVisible ? 'flex' : 'none';
       if (songTitleInput) songTitleInput.style.display = linksVisible ? 'block' : 'none';
-      toggleLinksBtn.textContent = linksVisible ? '링크닫기' : '링크열기';
+      if (toggleLinksBtn) toggleLinksBtn.textContent = linksVisible ? '링크닫기' : '링크열기';
+    }
+
+    on(toggleLinksBtn, 'click', function() {
+      setLinksVisible(!linksVisible);
+    });
+
+    // 단원 공유용(링크 닫힘) 복사 버튼 이벤트
+    var copyShareClosed = gid('copyShareClosed');
+    on(copyShareClosed, 'click', function() {
+      var sc = gid('shareLinkClosed');
+      if (!sc || !sc.value) return;
+      sc.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sc.value).then(function() {
+          showError('단원 공유용(링크 닫힘) 주소가 복사되었습니다.');
+        });
+      } else {
+        document.execCommand('copy');
+        showError('단원 공유용(링크 닫힘) 주소가 복사되었습니다.');
+      }
     });
 
     buildSpeedMenu();
@@ -959,7 +992,13 @@
       }
       var v = params.get('v');
       if (v && extractYouTubeId(v)) loadVideo(extractYouTubeId(v));
+
+      // &hide=1 파라미터가 있으면 시작 시 링크 입력창을 자동으로 닫음
+      if (params.get('hide') === '1') {
+        setLinksVisible(false);
+      }
     } catch (e) {}
+
 
         updateABUI();
         updateShareLink();
